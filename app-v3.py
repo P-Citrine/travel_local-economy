@@ -414,7 +414,7 @@ with tab4:
     pred_amt = float(ols_model.predict(sm.add_constant(sim_X, has_constant="add")).iloc[0])
     high_prob = float(tree_model.predict_proba(sim_X)[0][1]) * 100.0
 
-    s1, s2, s3 = st.columns(3)
+    s1, s2 = st.columns(2)
     s1.metric("예상 현지 소비액 (OLS)", f"{pred_amt:,.0f}원")
     s2.metric(f"상위 {top_pct}% 고소비 확률", f"{high_prob:.1f}%")
 
@@ -430,10 +430,29 @@ with tab4:
         matched = rules_all.head(1)
         fallback = True
 
+    st.markdown("#### 추천 제휴 패키지")
     if not matched.empty:
         top_r = matched.iloc[0]
         pkg_text = f"{fmt_vis_set(top_r['antecedents'])} → {fmt_vis_set(top_r['consequents'])}"
-        s3.metric("추천 제휴 패키지", pkg_text)
+        st.markdown(
+            f"""
+            <div style="
+                background:#f8fafc;
+                border:1px solid #cbd5e1;
+                border-left:5px solid #0f766e;
+                border-radius:10px;
+                padding:14px 18px;
+                font-size:1.1rem;
+                font-weight:700;
+                color:#0f172a;
+                line-height:1.5;
+                word-break:keep-all;
+            ">
+                {pkg_text}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         if fallback:
             st.info(
                 f"**{vis_choice}** 출발 규칙이 없어 현재 기준 **전체 고소비층 1순위 패키지**를 자동 추천했습니다. "
@@ -444,5 +463,4 @@ with tab4:
                 f"매칭 완료 — 신뢰도 {top_r['confidence']*100:.1f}%, 향상도 {top_r['lift']:.2f}"
             )
     else:
-        s3.metric("추천 제휴 패키지", "조건 완화 필요")
         st.warning("현재 지지도/향상도 기준으로는 추천 규칙이 없습니다.")
