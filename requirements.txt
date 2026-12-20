@@ -1,1 +1,7 @@
 streamlit
+pandas
+numpy
+statsmodels
+scikit-learn
+mlxtend
+graphviz
