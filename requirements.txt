@@ -5,3 +5,4 @@ statsmodels
 scikit-learn
 mlxtend
 graphviz
+tabulate
