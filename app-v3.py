@@ -141,8 +141,12 @@ def extract_high_rules(clf: DecisionTreeClassifier, features: list[str], min_sam
             walk(tree_.children_right[node], conds + [f"{feat} > {th:.1f}"])
         else:
             vals = tree_.value[node][0]
-            total = int(np.sum(vals))
-            high = int(vals[1]) if len(vals) > 1 else 0
+            total = int(tree_.n_node_samples[node])
+            if np.sum(vals) <= 1.01:
+                high = int(round(vals[1] * total)) if len(vals) > 1 else 0
+            else:
+                high = int(vals[1]) if len(vals) > 1 else 0
+
             if int(np.argmax(vals)) == 1 and total >= min_samples:
                 rate = (high / total * 100) if total else 0.0
                 cond_str = " & ".join(translate_cond(c) for c in conds) if conds else "전체"
@@ -183,7 +187,7 @@ def check_password() -> bool:
     except Exception:
         expected_pw = None
     if not expected_pw:
-        expected_pw = "tourism2026"
+        expected_pw = "kmis"
 
     _, mid, _ = st.columns([1, 1.3, 1])
     with mid:
@@ -463,4 +467,4 @@ with tab4:
                 f"매칭 완료 — 신뢰도 {top_r['confidence']*100:.1f}%, 향상도 {top_r['lift']:.2f}"
             )
     else:
-        st.warning("현재 지지도/향상도 기준으로는 추천 규칙이 없습니다.")
+        st.warning("추천 제휴 패키지: 현재 지지도/향상도 기준으로는 추천 규칙이 없습니다.")
